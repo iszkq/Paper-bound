@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f7">
-  <link rel="icon" href="favicon.ico?v=2026.10.30.2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2026.10.30.2" sizes="64x64">
+  <link rel="icon" href="favicon.ico?v=2026.12.02.4" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2026.12.02.4" sizes="64x64">
   <title>纸间 · 阅读笔记</title>
-  <link rel="stylesheet" href="styles.css?v=2026.10.30.2">
-  <link rel="stylesheet" href="editor.css?v=2026.10.30.2">
-  <link rel="stylesheet" href="workspace.css?v=2026.10.30.2">
-  <link rel="stylesheet" href="shortcuts.css?v=2026.10.30.2">
+  <link rel="stylesheet" href="styles.css?v=2026.12.02.4">
+  <link rel="stylesheet" href="editor.css?v=2026.12.02.4">
+  <link rel="stylesheet" href="workspace.css?v=2026.12.02.4">
+  <link rel="stylesheet" href="shortcuts.css?v=2026.12.02.4">
 </head>
 <body>
   <div class="app" id="app">
@@ -19,6 +19,7 @@
         <button class="tab active" data-view="edit">编辑</button>
         <button class="tab" data-view="preview">版面预览</button>
       </nav>
+      <button class="btn btn-quiet notebook-toggle" id="notebookToggle" type="button" aria-label="笔记本模式" aria-pressed="false" title="切换为横线笔记本"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M12 8h5m-5 4h5m-5 4h5M3 8h3m-3 8h3"/></svg><span class="notebook-toggle-label">笔记本</span></button>
       <button class="btn btn-quiet" id="libraryToggle" title="文档与文件夹" aria-label="文档与文件夹"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5h7l2 2H21v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><span class="btn-label">文件库</span></button>
       <div class="top-spacer"></div>
       <button class="save-state sync-state" id="syncStatusBtn" title="保存文档（Ctrl+S）；本地草稿会自动保存"><span class="save-dot"></span><span id="saveText">保存</span></button>
@@ -36,7 +37,7 @@
       <button class="format-btn" data-format="bold" title="加粗 Ctrl+B" aria-label="加粗" aria-pressed="false"><b>B</b></button><button class="format-btn" data-format="italic" title="斜体 Ctrl+I" aria-label="斜体" aria-pressed="false"><i>I</i></button>
       <select class="format-select format-type-select" id="textTypePicker" aria-label="文本类型"><option value="p">普通文本</option><option value="h1">一级标题</option><option value="h2">二级标题</option><option value="h3">三级标题</option><option value="h4">四级标题</option><option value="h5">五级标题</option><option value="h6">六级标题</option><option value="list" disabled hidden>列表项</option><option value="mixed" disabled hidden>混合格式</option></select>
       <select class="format-select" id="fontSizePicker" aria-label="文字大小" title="选中文字设置字号，可恢复默认字号"><option value="" selected>默认字号</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option><option value="48">48</option><option value="56">56</option><option value="64">64</option><option value="72">72</option><option value="mixed" disabled hidden>混合字号</option></select>
-      <select class="format-select format-font-select" id="fontFamilyPicker" aria-label="字体" title="统一修改整篇文档的显示字体，无需选中文字"><option value="">默认字体</option><option value="FangSongGB2312">仿宋 GB2312</option><option value="KaiTiGB2312">楷体 GB2312</option><option value="XiaozhangReading">小张阅读体</option><option value="XiaozhangReadingLight">小张阅读体 · 细体</option><option value="XiaozhangReadingBold">小张阅读体 · 粗体</option><option value="HanChanFangKai">寒蝉活仿楷</option></select>
+      <select class="format-select format-font-select" id="fontFamilyPicker" aria-label="字体" title="统一修改整篇文档的显示字体，无需选中文字"><option value="HanChanFangKai" selected>寒蝉活仿楷（默认）</option><option value="FangSongGB2312">仿宋 GB2312</option><option value="KaiTiGB2312">楷体 GB2312</option><option value="XiaozhangReading">小张阅读体</option><option value="XiaozhangReadingLight">小张阅读体 · 细体</option><option value="XiaozhangReadingBold">小张阅读体 · 粗体</option></select>
       <span class="format-divider"></span>
       <details class="tool-menu" data-palette="text"><summary aria-label="文字颜色"><span style="border-bottom:3px solid #b73530">A</span> 文字色 <span class="chevron">▾</span></summary><div class="tool-popover"></div></details>
       <details class="tool-menu" data-palette="highlight"><summary aria-label="文字高亮"><span style="background:#fff2a8">A</span> 高亮 <span class="chevron">▾</span></summary><div class="tool-popover"></div></details>
@@ -52,16 +53,22 @@
     <div class="editor-shell">
       <main class="workspace">
         <div class="editor-head">
-          <div class="crumb"><span>我的笔记</span><span>/</span><span>阅读分析</span><span>/</span><span>正在编辑</span></div>
+          <div class="editor-head-top">
+            <div class="crumb"><span>我的笔记</span><span>/</span><span>阅读分析</span><span>/</span><span>正在编辑</span></div>
+            <button class="btn notebook-rules-toggle" id="notebookRulesToggle" type="button" aria-label="显示横线" aria-pressed="true" title="隐藏横线" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>横线</button>
+          </div>
           <input class="title-input" id="titleInput" aria-label="笔记标题" placeholder="未命名笔记">
           <div class="meta-row"><label>作者 <input class="meta-field" id="authorInput" aria-label="作者"></label><label>来源 <input class="meta-field" id="sourceInput" aria-label="来源"></label><label>日期 <input class="meta-field date" id="dateInput" aria-label="日期"></label><label>日期框标题 <input class="meta-field" id="dateHeadingInput" aria-label="日期框标题"></label><label>主题 <input class="meta-field" id="topicInput" aria-label="主题"></label><label>右侧刊头 <input class="meta-field" id="mastheadInput" aria-label="右侧刊头"></label></div>
         </div>
+      <div id="structuredEditor">
       <section class="block-section" aria-label="文前栏目"><div class="block-section-head"><h2>文前栏目</h2><button class="btn btn-quiet" data-add-block="top">＋ 添加文前栏目</button></div><div id="topBlockEditors"></div></section>
       <div class="editor-toolbar"><button class="btn" id="addBtn">＋ 添加段落</button><span class="tip">左侧文段，右侧分析 · <span id="panelCount"></span></span></div>
       <div class="editor-columns-head"><span>文段</span><span>对应分析</span></div>
       <section class="article-list" id="articleList" aria-label="文段与分析编辑区"></section>
       <div class="bottom-actions"><button class="btn" id="addBottom">＋ 添加下一段</button></div>
       <section class="block-section bottom-section" aria-label="文后栏目"><div class="block-section-head"><h2>文后栏目 · 总结与延伸</h2><button class="btn" data-add-block="bottom">＋ 添加底部总结</button></div><div id="bottomBlockEditors"></div></section>
+      </div>
+      <div id="notebookEditor" class="rich-editor notebook-copy" contenteditable="true" role="textbox" aria-multiline="true" aria-label="笔记本内容" data-placeholder="在这张纸上写下你的笔记…" hidden></div>
       </main>
     </div>
     <section class="preview-wrap" aria-label="A4 版面预览">
@@ -83,12 +90,19 @@
     <div class="library-browser"><nav id="folderTree" class="folder-tree" aria-label="文件夹"></nav><section class="library-documents"><div class="document-list-head"><h3 id="currentFolderName">全部文档</h3><button id="renameFolderBtn" class="text-button" aria-label="管理当前文件夹">管理文件夹</button></div><div id="childFolders" class="child-folders"></div><div id="documentList" class="document-list"></div></section></div>
     <footer class="library-footer"><span>拖动可排序，拖到文件夹中可归档；也可用 Alt + ↑ / ↓ 排序。</span><button id="logoutBtn" class="text-button">退出当前账号</button></footer>
   </dialog>
-  <dialog class="bible-dialog" id="bibleDialog" aria-labelledby="bibleTitle"><header class="bible-header"><div><h2 id="bibleTitle">圣经经文</h2><p id="bibleStatus">正在加载经文…</p></div><button class="small-icon-btn" id="bibleClose" aria-label="关闭">×</button></header><div class="bible-tabs"><button class="active" data-bible-tab="browse">卷章浏览</button><button data-bible-tab="search">经文搜索</button></div><section class="bible-controls" id="bibleBrowseControls"><label class="bible-testament-control">约别<select id="bibleTestament" aria-label="约别"><option value="旧约">旧约</option><option value="新约">新约</option></select></label><label class="bible-book-control">卷名<select id="bibleBook" aria-label="卷名"></select></label><label>章节<select id="bibleChapter"></select></label></section><section class="bible-controls" id="bibleSearchControls" hidden><label class="bible-search">搜索经文<input id="bibleQuery" type="search" placeholder="输入多个关键词，以空格分隔"></label><button id="bibleSearchButton" class="btn">搜索</button></section><div class="bible-results" id="bibleResults" aria-live="polite"></div><footer class="bible-footer"><span id="bibleSelectedCount">已选 0 节</span><button id="bibleClearSelection" class="btn">清除多选</button><button id="bibleCopy" class="btn btn-primary">复制所选经文</button></footer></dialog>
-  <script src="compat.js?v=2026.10.30.2"></script>
-  <script src="engine.js?v=2026.10.30.2"></script>
-  <script src="workspace.js?v=2026.10.30.2"></script>
-  <script src="library-order.js?v=2026.10.30.2"></script>
-  <script src="cloud.js?v=2026.10.30.2"></script>
-  <script src="shortcuts.js?v=2026.10.30.2"></script>
+  <dialog class="bible-dialog" id="bibleDialog" aria-labelledby="bibleTitle"><header class="bible-header"><div><h2 id="bibleTitle">圣经经文</h2><p id="bibleStatus">正在加载经文…</p></div><button class="small-icon-btn" id="bibleClose" aria-label="关闭">×</button></header><div class="bible-tabs"><button class="active" data-bible-tab="browse">卷章浏览</button><button data-bible-tab="search">经文搜索</button></div><section class="bible-browse-controls" id="bibleBrowseControls" aria-label="浏览卷章">
+      <button class="btn bible-location" id="biblePickerToggle" type="button" aria-expanded="false" aria-controls="biblePicker" disabled><span id="bibleLocationLabel">选择卷章</span><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><span class="bible-local-label">本地经文</span>
+      <div class="bible-picker" id="biblePicker" role="group" aria-label="选择卷章" hidden>
+        <section class="bible-picker-column" aria-labelledby="bibleOldTitle"><h3 id="bibleOldTitle">旧约</h3><div class="bible-picker-scroll" id="bibleOldBooks"></div></section>
+        <section class="bible-picker-column" aria-labelledby="bibleNewTitle"><h3 id="bibleNewTitle">新约</h3><div class="bible-picker-scroll" id="bibleNewBooks"></div></section>
+        <section class="bible-picker-column" aria-labelledby="bibleChapterTitle"><h3 id="bibleChapterTitle" aria-live="polite">章节</h3><div class="bible-picker-scroll" id="bibleChapters"><div class="bible-chapter-grid"></div></div></section>
+      </div>
+    </section><section class="bible-controls" id="bibleSearchControls" hidden><label class="bible-search">搜索经文<input id="bibleQuery" type="search" placeholder="输入多个关键词，以空格分隔"></label><button id="bibleSearchButton" class="btn">搜索</button></section><div class="bible-results" id="bibleResults" aria-live="polite"></div><footer class="bible-footer"><span id="bibleSelectedCount">已选 0 节</span><button id="bibleClearSelection" class="btn">清除多选</button><button id="bibleCopy" class="btn btn-primary">复制所选经文</button></footer></dialog>
+  <script src="compat.js?v=2026.12.02.4"></script>
+  <script src="engine.js?v=2026.12.02.4"></script>
+  <script src="workspace.js?v=2026.12.02.4"></script>
+  <script src="library-order.js?v=2026.12.02.4"></script>
+  <script src="cloud.js?v=2026.12.02.4"></script>
+  <script src="shortcuts.js?v=2026.12.02.4"></script>
 </body>
 </html>

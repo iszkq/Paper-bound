@@ -1,15 +1,15 @@
 {
-  "version": "2026.10.30.2",
+  "version": "2026.12.02.4",
   "files": {
     "admin.css": "7c3dd88c7e5b986d00e3e9635adcd8db364a960f1726dc013ad4f65677a0a12f",
-    "admin.html": "a6c383b0b89e7af67dbcc4ec29e19a83bdfff29f9e4bfc704df8e1c9e64b2ffb",
+    "admin.html": "d1062288e218bee86b3a46754048cca39af4814c1430a797178b027e43d9dc9c",
     "admin.js": "51efcc340dccea468efefac53e027214769aff1fdeb9525b981605aa3c3f843b",
     "auth.css": "414e40dd0da9317e2a19f7e2848004bf54a65b5153b91256d30051cd0f5cc18b",
     "cloud.js": "dcf16f1d78663fd885f9b754b91f6fc4a4fc08b9e4fabb4a012583abe69e44ee",
     "compat.js": "a3550f4dbfb06ace71911add238f05e9b0542507a28e8abb05ee7dee6c485c32",
     "data/Bible1.csv": "b407bf151bb5f91dc451dc7becc2e3310b783d2207aa60daf8251a749f62b5df",
-    "editor.css": "bb18810e3df3bed348f9dee13ce45154c1f2dd4dbcc42ed1d2b01c24647901a7",
-    "engine.js": "fd4fe295767ca03ef791928360a27b11486ece40c332caa8a6cec30cfb0545fe",
+    "editor.css": "ddc25617e94e00da86a3001a1ebf9da1c2c4ffab831bf185072edea8a02462a2",
+    "engine.js": "293c00a88a4b2b20baa2e1fc0cdc4cda46b8c7fe8d566713bf032131db75ce66",
     "favicon.ico": "307083346e457e9f9c8ca151791d61f28a8e4ae6fe117dabc388aab65f884f84",
     "favicon.png": "7a64d05317a7ccda812183493ab756d1b65ebb1ee081b26ff410b4e17d3cf36d",
     "fonts/FangSongGB2312.ttf": "fef7cf991b458cabd184b73378918d9d15429010e1d6c804f08d394395c3c3b4",
@@ -18,9 +18,9 @@
     "fonts/XiaozhangReading-Bold.ttf": "ab71cf8584c38c120553ef16c63b1231e376bbf3da94daac86a429897f1f069a",
     "fonts/XiaozhangReading-Light.ttf": "953312d3373b14326ac82cbcede5f0c1aab9a46211c11e2270ddc07e38516d7f",
     "fonts/XiaozhangReading-Regular.ttf": "e978e0fd5ff694b19ce83389710b42beea90a65b5441bb21ca37c2350de73285",
-    "index.html": "bbf7ec50c06ca0ee7f0305b52ddcdcf0e29b7eda287c20dc7bc9af3004d8ea43",
+    "index.html": "1ffa401b384c282cb4f47e8702704e86b92aaaaf24700af126e3d3dd1b400b75",
     "library-order.js": "0878c39e72a5c4189354a5c2c1affa170c1db29a2aa2ed84697040271a18ead1",
-    "login.html": "8510147d11ec5aaa459073812d5b4f5e3d220926b469ffedcec6e32cfa5280fd",
+    "login.html": "6bcae9abe74f22ad117dd9e6bdd700107963f17c9c60ed512fe45fb65e5f21fa",
     "login.js": "b4ad9e17f299263bd390d89d59987606e747a308bfbd8c292c0ca6fd85c95ea1",
     "server.py": "1d67d79e1d63153e7f51e3ad3c2ab506a793432b76cb9e2449abb76ff22ae00c",
     "shortcuts.css": "17dfa341e9c353c9153fa2926f70d0c0ee12ff953bbfe604a0295e5ec2048692",
@@ -29,7 +29,7 @@
     "vendor/html2canvas.min.js": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb",
     "vendor/mammoth-LICENSE": "6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1",
     "vendor/mammoth.browser.min.js": "92914a3708cfdf1e62cb553d1856a7fedab21da83d8ee82845de2f897b368cab",
-    "workspace.css": "5adb6d3f1930e37a28c9265ee3f161269614baab1d4c7df496a96611344edd54",
-    "workspace.js": "62636fec2b745d699e651aac7d78fdc2502a30bad29d38eb0df65401d3da263b"
+    "workspace.css": "29e2990cbeb0f7043e2e599c2cab619d9f963fc2b9d0b8690bdf69b0eeb0995b",
+    "workspace.js": "7d71c99e1a6d397aa38393e93506a725a6862e68ce24609077f7f01bb3b840a8"
   }
 }

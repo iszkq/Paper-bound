@@ -227,7 +227,8 @@
   }
   function imagePagePlan(element){
     const rect=element.getBoundingClientRect(),css=getComputedStyle(element),header=element.querySelector('.paper-header,.paper-table-header'),columns=element.querySelector('.paper-columns-head');
-    const headerBottom=header.getBoundingClientRect().bottom-rect.top,columnsTop=columns.getBoundingClientRect().top-rect.top,columnsHeight=columns.getBoundingClientRect().height;
+    const headerBottom=header.getBoundingClientRect().bottom-rect.top,columnRect=columns?.getBoundingClientRect();
+    const columnsTop=columnRect?columnRect.top-rect.top:0,columnsHeight=columnRect?.height||0;
     const bottomPadding=Math.max(32,parseFloat(css.paddingBottom)),footer=24,a4Height=Math.ceil(rect.width*Math.SQRT2),longHeight=Math.ceil(rect.width*2.2),blocked=[];
     const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){
@@ -243,7 +244,7 @@
     const boundaries=Array.from(element.querySelectorAll('.content-pair,.paper-custom-block,.paper-endnotes'),node=>node.getBoundingClientRect().top-rect.top);
     let offset=headerBottom;
     do {
-      const repeatColumns=pages.length>0&&offset>=columnsTop+columnsHeight-1,headingHeight=headerBottom+(repeatColumns?columnsHeight:0);
+      const repeatColumns=columnsHeight>0&&pages.length>0&&offset>=columnsTop+columnsHeight-1,headingHeight=headerBottom+(repeatColumns?columnsHeight:0);
       // Full pages use a bounded long-image size; a short final page uses A4.
       const remainingHeight=headingHeight+end-offset+bottomPadding+footer,pageHeight=remainingHeight<=a4Height?a4Height:longHeight,capacity=Math.max(64,pageHeight-headingHeight-bottomPadding-footer);
       let cut=Math.min(end,offset+capacity);
@@ -263,7 +264,7 @@
     return {width:rect.width,headerBottom,columnsTop,columnsHeight,bottomPadding,footer,pages,mode};
   }
   async function prepareImageExport(){
-    const element=$('#paper');element.getBoundingClientRect();await document.fonts.ready;
+    const element=$('#paper');element.getBoundingClientRect();await document.fonts.ready;app.refreshNotebookRules();
     const plan=imagePagePlan(element),snapshot=await imageSnapshot(element),header=await snapshot.render(0,plan.headerBottom);
     let columns=null;
     const renderPage=async index=>{
@@ -318,7 +319,7 @@
   document.querySelectorAll('[data-view="edit"]').forEach(button=>button.addEventListener('click',exitReadingPreview));
   const exportButton=document.createElement('button');exportButton.id='imageExportBtn';exportButton.className='btn';exportButton.textContent='导出图片';exportButton.title='按内容自动分页：前面使用适度长图，末页能放进 A4 就用 A4，否则按内容加长；每张保留标题和顶部信息';toolbar.insertBefore(exportButton,$('#printPreviewBtn'));
   const scaleLabel=document.createElement('label');scaleLabel.className='preview-scale-label';scaleLabel.innerHTML='阅读字号 <select id="previewReadingSize" aria-label="预览阅读字号"><option value="17">17</option><option value="19">19</option><option value="22">22</option><option value="24">24</option></select>';toolbar.insertBefore(scaleLabel,exportButton);
-  $('#previewReadingSize').onchange=e=>$('#paper').style.setProperty('--preview-reading-size',e.target.value+'px');
+  $('#previewReadingSize').onchange=e=>{$('#paper').style.setProperty('--preview-reading-size',e.target.value+'px');app.refreshNotebookRules();};
   exportButton.onclick=async()=>{
     const button=exportButton;button.disabled=true;button.textContent='正在生成图片…';
     try{const prepared=await prepareImageExport(),count=prepared.pages.length;
@@ -335,28 +336,67 @@
   function selectionStatus(){ $('#bibleSelectedCount').textContent='已选 '+selected.size+' 节';$('#bibleCopy').disabled=!selected.size;$('#bibleClearSelection').disabled=!selected.size; }
   function highlight(text){const tokens=$('#bibleQuery').value.trim().split(/\s+/).filter(Boolean);if(tab!=='search'||!tokens.length)return esc(text);const escaped=tokens.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).sort((a,b)=>b.length-a.length);const re=new RegExp('('+escaped.join('|')+')','gi');return text.split(re).map((x,i)=>i%2?'<mark>'+esc(x)+'</mark>':esc(x)).join('');}
   function drawVerses(){const list=results.slice(0,limit);$('#bibleResults').innerHTML=list.length?list.map(v=>'<article class="verse-row" id="verse-'+v.id+'"><input type="checkbox" id="check-'+v.id+'" data-verse="'+v.id+'" '+(selected.has(v.id)?'checked':'')+' aria-label="选择 '+ref(v)+'"><label for="check-'+v.id+'" class="verse-copy"><span class="verse-ref">'+esc(ref(v))+'</span>'+highlight(v.text)+'</label>'+(tab==='search'?'<button class="verse-jump" data-jump="'+v.id+'">跳到原文</button>':'')+'</article>').join('')+(results.length>limit?'<button id="bibleMore" class="btn bible-more">再显示 100 节（共 '+results.length+' 节）</button>':''):'<p class="bible-empty">'+(tab==='search'?'没有匹配经文。可缩短关键词，或用空格分开多个关键词。':'这个章节暂时没有经文。')+'</p>';selectionStatus();}
-  function setTab(next){tab=next;document.querySelectorAll('[data-bible-tab]').forEach(b=>b.classList.toggle('active',b.dataset.bibleTab===tab));$('#bibleBrowseControls').hidden=tab!=='browse';$('#bibleSearchControls').hidden=tab!=='search';}
-  function fillBooks(preferred=''){
-    const group=books.filter(b=>b.testament===$('#bibleTestament').value);
-    $('#bibleBook').innerHTML=group.map(b=>'<option value="'+esc(b.name)+'">'+esc(b.name)+'</option>').join('');
-    if(group.some(b=>b.name===preferred))$('#bibleBook').value=preferred;
-    fillChapters();
+  const picker=$('#biblePicker'), pickerToggle=$('#biblePickerToggle');
+  const oldBooks=$('#bibleOldBooks'), newBooks=$('#bibleNewBooks'), chapterList=$('#bibleChapters'), chapterGrid=$('.bible-chapter-grid',chapterList);
+  let currentBook='',currentChapter=0,pickerBook='';
+  function closePicker(restoreFocus=false){
+    if(picker.hidden)return;
+    picker.hidden=true;pickerToggle.setAttribute('aria-expanded','false');
+    if(restoreFocus)pickerToggle.focus({preventScroll:true});
   }
-  function fillChapters(){const book=index.get($('#bibleBook').value);$('#bibleChapter').innerHTML=[...(book?.chapters.keys()||[])].map(c=>'<option value="'+c+'">第 '+c+' 章</option>').join('');}
-  function browse(){clearTimeout(queryTimer);setTab('browse');results=index.get($('#bibleBook').value)?.chapters.get(+$('#bibleChapter').value)||[];limit=1000;$('#bibleStatus').textContent=$('#bibleBook').value+' · 第 '+$('#bibleChapter').value+' 章 · '+results.length+' 节';drawVerses();$('#bibleResults').scrollTop=0;}
+  function setTab(next){
+    tab=next;document.querySelectorAll('[data-bible-tab]').forEach(b=>b.classList.toggle('active',b.dataset.bibleTab===tab));
+    $('#bibleBrowseControls').hidden=tab!=='browse';$('#bibleSearchControls').hidden=tab!=='search';
+    if(tab!=='browse')closePicker();
+  }
+  function fillBookColumns(){
+    for(const [testament,list] of [['旧约',oldBooks],['新约',newBooks]]){
+      list.innerHTML=books.filter(book=>book.testament===testament).map(book=>'<button class="bible-picker-option" type="button" data-bible-book="'+esc(book.name)+'" aria-pressed="false">'+esc(book.name)+'</button>').join('');
+    }
+  }
+  function choosePickerBook(name){
+    const book=index.get(name);if(!book)return;
+    pickerBook=name;
+    picker.querySelectorAll('[data-bible-book]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.bibleBook===name)));
+    $('#bibleChapterTitle').textContent=name+' · 章节';
+    chapterGrid.innerHTML=[...book.chapters.keys()].map(chapter=>'<button class="bible-picker-option" type="button" data-bible-chapter="'+chapter+'" aria-label="第 '+chapter+' 章" aria-pressed="'+(name===currentBook&&chapter===currentChapter)+'">'+chapter+'</button>').join('');
+    chapterList.scrollTop=0;
+  }
+  function showActiveOption(container){
+    const button=$('[aria-pressed="true"]',container);if(!button){container.scrollTop=0;return;}
+    const top=button.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop;
+    container.scrollTop=Math.max(0,top-(container.clientHeight-button.offsetHeight)/2);
+  }
+  function browse(){
+    clearTimeout(queryTimer);setTab('browse');results=index.get(currentBook)?.chapters.get(currentChapter)||[];limit=1000;
+    $('#bibleLocationLabel').textContent=currentBook+' '+currentChapter;
+    $('#bibleStatus').textContent=currentBook+' · 第 '+currentChapter+' 章 · '+results.length+' 节';
+    drawVerses();$('#bibleResults').scrollTop=0;
+  }
   function search(){clearTimeout(queryTimer);setTab('search');const tokens=$('#bibleQuery').value.trim().split(/\s+/).map(normalize).filter(Boolean);limit=100;if(!tokens.length){results=[];$('#bibleStatus').textContent='空格分隔关键词，结果需同时匹配全部关键词';drawVerses();return;}results=verses.filter(v=>tokens.every(t=>v.normal.includes(t)||ordered(v.normal,t)));$('#bibleStatus').textContent='共找到 '+results.length+' 节 · 支持包含匹配和关键词字符顺序匹配';drawVerses();$('#bibleResults').scrollTop=0;}
-  async function loadBible(){if(verses.length)return;if(loading)return loading;loading=(async()=>{const response=await fetch('data/Bible1.csv');if(!response.ok)throw new Error('经文数据加载失败');const rows=parseCSV(await response.text()),header=rows.shift();const field=name=>header.indexOf(name),testament=field('约名'),bi=field('卷名'),ci=field('章数'),vi=field('节数'),ti=field('内容');if([testament,bi,ci,vi,ti].some(x=>x<0))throw new Error('经文数据字段不完整');verses=rows.map((r,i)=>({id:i,testament:r[testament],book:r[bi],chapter:+r[ci],verse:+r[vi],text:r[ti]||'',normal:normalize((r[bi]||'')+(r[ti]||''))}));for(const v of verses){if(!index.has(v.book)){const b={name:v.book,testament:v.testament,chapters:new Map()};index.set(v.book,b);books.push(b);}const chapters=index.get(v.book).chapters;if(!chapters.has(v.chapter))chapters.set(v.chapter,[]);chapters.get(v.chapter).push(v);}fillBooks();browse();})();try{await loading;}finally{loading=null;}}
+  async function loadBible(){if(verses.length)return;if(loading)return loading;loading=(async()=>{const response=await fetch('data/Bible1.csv');if(!response.ok)throw new Error('经文数据加载失败');const rows=parseCSV(await response.text()),header=rows.shift();const field=name=>header.indexOf(name),testament=field('约名'),bi=field('卷名'),ci=field('章数'),vi=field('节数'),ti=field('内容');if([testament,bi,ci,vi,ti].some(x=>x<0))throw new Error('经文数据字段不完整');verses=rows.map((r,i)=>({id:i,testament:r[testament],book:r[bi],chapter:+r[ci],verse:+r[vi],text:r[ti]||'',normal:normalize((r[bi]||'')+(r[ti]||''))}));for(const v of verses){if(!index.has(v.book)){const b={name:v.book,testament:v.testament,chapters:new Map()};index.set(v.book,b);books.push(b);}const chapters=index.get(v.book).chapters;if(!chapters.has(v.chapter))chapters.set(v.chapter,[]);chapters.get(v.chapter).push(v);}currentBook=books[0]?.name||'';currentChapter=books[0]?.chapters.keys().next().value||0;fillBookColumns();pickerToggle.disabled=!currentBook;browse();})();try{await loading;}finally{loading=null;}}
   const toolBible=document.createElement('button');toolBible.className='format-btn';toolBible.id='bibleToolbarOpen';toolBible.title='查找圣经经文';toolBible.setAttribute('aria-label','圣经经文');toolBible.innerHTML=bookIcon+' 经文';$('.rich-toolbar').insertBefore(toolBible,$('#formatHint'));
   const openBible=async()=>{$('#bibleDialog').showModal();try{await loadBible();}catch(err){$('#bibleStatus').textContent=err.message;$('#bibleResults').innerHTML='<p class="bible-empty">加载失败，请关闭后重新打开。</p>';}};
   toolBible.onclick=openBible;$('#bibleClose').onclick=()=>$('#bibleDialog').close();
   document.querySelectorAll('[data-bible-tab]').forEach(b=>b.onclick=()=>{if(!verses.length)return;if(b.dataset.bibleTab==='search')search();else browse();});
-  $('#bibleTestament').onchange=()=>{if(!verses.length)return;fillBooks();browse();};$('#bibleBook').onchange=()=>{fillChapters();browse();};$('#bibleChapter').onchange=browse;
+  pickerToggle.onclick=()=>{
+    if(!picker.hidden){closePicker();return;}
+    picker.hidden=false;pickerToggle.setAttribute('aria-expanded','true');choosePickerBook(currentBook);
+    [oldBooks,newBooks,chapterList].forEach(showActiveOption);
+  };
+  picker.onclick=e=>{
+    const book=e.target.closest('[data-bible-book]'),chapter=e.target.closest('[data-bible-chapter]');
+    if(book){choosePickerBook(book.dataset.bibleBook);return;}
+    if(chapter){currentBook=pickerBook;currentChapter=+chapter.dataset.bibleChapter;closePicker(true);browse();}
+  };
+  $('#bibleDialog').addEventListener('click',e=>{if(!picker.hidden&&!e.target.closest('#biblePicker, #biblePickerToggle'))closePicker();});
+  $('#bibleDialog').addEventListener('cancel',e=>{if(!picker.hidden){e.preventDefault();closePicker(true);}});
   $('#bibleSearchButton').onclick=search;$('#bibleQuery').oninput=()=>{clearTimeout(queryTimer);queryTimer=setTimeout(search,220);};$('#bibleQuery').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(queryTimer);search();}};
   $('#bibleResults').onchange=e=>{if(!e.target.matches('[data-verse]'))return;const id=+e.target.dataset.verse;e.target.checked?selected.add(id):selected.delete(id);selectionStatus();};
-  $('#bibleResults').onclick=e=>{const jump=e.target.closest('[data-jump]');if(jump){const v=verses[+jump.dataset.jump];$('#bibleTestament').value=v.testament;fillBooks(v.book);$('#bibleChapter').value=v.chapter;browse();const row=$('#verse-'+v.id);row?.classList.add('verse-target');row?.scrollIntoView({block:'center'});return;}if(e.target.id==='bibleMore'){limit+=100;const top=$('#bibleResults').scrollTop;drawVerses();$('#bibleResults').scrollTop=top;}};
+  $('#bibleResults').onclick=e=>{const jump=e.target.closest('[data-jump]');if(jump){const v=verses[+jump.dataset.jump];currentBook=v.book;currentChapter=v.chapter;browse();const row=$('#verse-'+v.id);row?.classList.add('verse-target');row?.scrollIntoView({block:'center'});return;}if(e.target.id==='bibleMore'){limit+=100;const top=$('#bibleResults').scrollTop;drawVerses();$('#bibleResults').scrollTop=top;}};
   function clearBibleSelection(){selected.clear();$('#bibleResults').querySelectorAll('input:checked').forEach(x=>x.checked=false);selectionStatus();}
   $('#bibleClearSelection').onclick=clearBibleSelection;
-  $('#bibleDialog').addEventListener('close',clearBibleSelection);
+  $('#bibleDialog').addEventListener('close',()=>{closePicker();clearBibleSelection();});
   closeOnBackdrop($('#bibleDialog'));
   $('#bibleCopy').onclick=async()=>{const text=[...selected].sort((a,b)=>a-b).map(id=>{const v=verses[id];return '【'+ref(v)+'】'+v.text;}).join('\n');try{await navigator.clipboard.writeText(text);app.toast('已复制 '+selected.size+' 节经文');}catch{const area=document.createElement('textarea');area.value=text;$('#bibleDialog').append(area);area.select();const ok=document.execCommand('copy');area.remove();app.toast(ok?'经文已复制':'复制失败，请允许剪贴板访问');}};
   drawLibrary();selectionStatus();

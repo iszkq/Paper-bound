@@ -1,0 +1,14 @@
+# Direct HTTP for localhost or a trusted LAN. Use compose.yaml for public HTTPS.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NOTES_DATA_DIR: /data
+      NOTES_SECURE_COOKIES: '0'
+    volumes:
+      - notes-data:/data
+    ports:
+      - "${NOTES_BIND_HOST:-127.0.0.1}:${NOTES_PORT:-8080}:8080"
+volumes:
+  notes-data:

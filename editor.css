@@ -83,7 +83,8 @@
 .rich-editor :is(p, div)[data-first-indent="off"] { --paragraph-indent: 0em; text-indent: var(--paragraph-indent); }
 .rich-editor :is(p, div)[data-first-indent="on"] { --paragraph-indent: 2em; text-indent: var(--paragraph-indent); }
 /* Only document contents use the chosen face; application controls keep their UI font. */
-.title-input, .meta-field, .block-title-input, .rich-editor, .rich-editor *, #paper, #paper * { font-family: var(--document-font, var(--font-reading)) !important; }
+:root { --document-default-font: "HanChanFangKai", var(--font-reading); }
+.title-input, .meta-field, .block-title-input, .rich-editor, .rich-editor *, #paper, #paper * { font-family: var(--document-font, var(--document-default-font)) !important; }
 .rich-editor [data-default-size="true"] { font-size: var(--body-size) !important; }
 #paper [data-default-size="true"] { font-size: var(--preview-size) !important; }
 .rich-editor:empty::before { color: #a3a9ad; content: attr(data-placeholder); pointer-events: none; }
@@ -190,4 +191,36 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   .content-pair, .paper-custom-block { break-inside: avoid; }
   .paper-paragraph, .paper-note-copy { font-size: var(--preview-size); }
 }
+/* A single sheet and editing host; source fields have no visual borders or labels. */
+.notebook-toggle[aria-pressed="true"] { background: var(--red-soft); color: var(--red); border-color: #e9c0bd; }
+.notebook-toggle:focus-visible, .notebook-copy:focus-visible { outline-color: var(--red); }
+.notebook-mode .editor-shell { padding: 26px clamp(8px, 3vw, 32px) 58px; }
+.notebook-mode .workspace { max-width: 920px; padding: clamp(18px, 4vw, 44px); background: #fffefa; border: 1px solid #e8dfd7; border-radius: 10px; box-shadow: var(--shadow); }
+.notebook-mode .editor-head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.notebook-mode .editor-head-top .crumb { margin-bottom: 0; }
+.notebook-rules-toggle { flex: none; min-height: 32px; gap: 5px; padding: 0 9px; font-size: 12px; }
+.notebook-rules-toggle[aria-pressed="true"] { color: var(--red); border-color: #e9c0bd; background: var(--red-soft); }
+.notebook-rules-toggle:focus-visible { outline-color: var(--red); }
+.notebook-mode .editor-head { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #e9c0bd; }
+.notebook-mode .crumb span:nth-child(3) { display: none; }
+.notebook-mode .crumb span:nth-child(4) { display: none; }
+.notebook-mode .preview-modes, .notebook-mode .meta-row { display: none; }
+.notebook-copy {
+  line-height: 1.95;
+  min-height: 17.55em;
+  --notebook-rule: #e9ddd7;
+  background-position: top left;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  overflow-wrap: anywhere;
+}
+#notebookEditor { min-height: 19.5em; }
+.notebook-copy :is(p,h1,h2,h3,h4,h5,h6) { margin: 0; line-height: inherit; }
+.notebook-copy h3 { font-size: 1em; }
+.notebook-layout .notebook-paper-head { display: block; padding-bottom: 16px; border-bottom: 1px solid #e9c0bd; }
+.notebook-mode.notebook-unruled .editor-head, .notebook-unruled .notebook-layout .notebook-paper-head { border-bottom-color: transparent; }
+.notebook-layout .notebook-paper-copy { margin-top: 18px; color: var(--ink); font-size: var(--preview-size); }
+@media screen { .notebook-mode .preview-wrap .notebook-layout { max-width: 920px; } }
+@media (max-width: 720px) { .notebook-toggle-label { display: none; } }
+@media (max-width: 365px) { .topbar .brand { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
